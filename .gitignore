@@ -1,0 +1,29 @@
+﻿# Python & Environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Rahasia & API Keys
+.env
+
+# Hasil Training & Bobot Model (berat)
+runs/
+*.pt
+*.onnx
+*.cache
+
+# Bersihkan duplikat dataset lama di root data/ (simpan hanya data/rupiah-detection-dghwm/)
+/data/train/
+/data/valid/
+/data/test/
+/data/data.yaml
+/data/README.dataset.txt
+/data/README.roboflow.txt
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

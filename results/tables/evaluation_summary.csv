@@ -1,0 +1,2 @@
+model,weights,split,precision,recall,mAP50,mAP50_95,train_run,test_run
+yolov8s,yolov8s.pt,test,0.32672761528550776,0.4662902731809408,0.35123205429663623,0.31696501563956697,D:\Tugas Kampus\Semester 7\Visi Komputer\rupiah-object-detection\runs\yolov8s,D:\Tugas Kampus\Semester 7\Visi Komputer\rupiah-object-detection\runs\yolov8s\test

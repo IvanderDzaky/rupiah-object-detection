@@ -1,0 +1,14 @@
+path: D:\Tugas Kampus\Semester 7\Visi Komputer\rupiah-object-detection\data\rupiah-detection-dghwm
+train: D:\Tugas Kampus\Semester 7\Visi Komputer\rupiah-object-detection\data\rupiah-detection-dghwm\train\images
+val: D:\Tugas Kampus\Semester 7\Visi Komputer\rupiah-object-detection\data\rupiah-detection-dghwm\valid\images
+valid: D:\Tugas Kampus\Semester 7\Visi Komputer\rupiah-object-detection\data\rupiah-detection-dghwm\valid\images
+test: D:\Tugas Kampus\Semester 7\Visi Komputer\rupiah-object-detection\data\rupiah-detection-dghwm\test\images
+nc: 7
+names:
+- '1000'
+- '10000'
+- '100000'
+- '2000'
+- '20000'
+- '5000'
+- '50000'

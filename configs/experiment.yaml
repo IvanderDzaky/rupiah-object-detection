@@ -1,0 +1,57 @@
+﻿project: "rupiah-object-detection"
+dataset:
+  workspace: ivander-dzaky
+  project: rupiah-detection-dghwm
+  version: 3
+  format: yolov8
+  root: data
+  data_yaml: data/rupiah-detection-dghwm/data.yaml
+  expected_classes: ["1000", "2000", "5000", "10000", "20000", "50000", "100000"]
+models:
+  - name: yolov8s
+    weights: yolov8s.pt
+  - name: yolo11s
+    weights: yolo11s.pt
+  - name: rtdetr-l
+    weights: rtdetr-l.pt
+train:
+  epochs: 100
+  batch: 16
+  imgsz: 640
+  seed: 42
+  device: auto
+  workers: 8
+  patience: 30
+  optimizer: auto
+  deterministic: true
+  pretrained: true
+  cache: false
+  amp: true
+  plots: true
+  save_period: -1
+  augment: true
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+  degrees: 0.0
+  translate: 0.1
+  scale: 0.5
+  fliplr: 0.5
+  flipud: 0.0
+  mosaic: 1.0
+  mixup: 0.0
+  close_mosaic: 10
+eval:
+  split: test
+  conf: 0.001
+  iou: 0.7
+benchmark:
+  warmup: 20
+  iterations: 200
+  device: auto
+  imgsz: 640
+  batch: 1
+paths:
+  runs: runs
+  figures: results/figures
+  tables: results/tables
