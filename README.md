@@ -1,5 +1,7 @@
 # Analisis Deteksi Nominal Uang Kertas Rupiah
 
+Repositori: https://github.com/IvanderDzaky/rupiah-object-detection
+
 Pipeline komparatif `yolov8s.pt`, `yolo11s.pt`, dan `rtdetr-l.pt` untuk artikel ilmiah **“Analisis Komparatif Arsitektur YOLOv8, YOLOv11, dan RT-DETR untuk Deteksi Nominal Uang Kertas Rupiah Secara Real-Time”**. Dataset Roboflow: `rizkynindra-wsxpl/rupiah-detection`.
 
 ## Reproduksibilitas
@@ -33,22 +35,20 @@ Ubah `--version 1` menjadi versi dataset yang dipakai. Evaluasi memakai `test`; 
 
 ## Google Colab
 
-Unggah/clone repositori, aktifkan **Runtime → Change runtime type → T4 GPU**, lalu jalankan:
+Gunakan notebook `notebooks/train_colab.ipynb`; aktifkan **Runtime → Change runtime type → T4 GPU**. Isi URL repo pada sel clone, lalu jalankan sel berurutan. Notebook menyediakan backup Drive setelah tiap model.
+
+## Progress & Cara Melanjutkan
+
+- Dataset `data/rupiah-detection-dghwm/` sudah ikut ter-track di Git, termasuk split dan anotasinya.
+- Hasil lokal saat ini hanya **dry-run 1 epoch di CPU** untuk memeriksa pipeline; bukan baseline training penuh. Ringkasan sementara ada di `results/tables/evaluation_summary.md`.
+- Tahap berikutnya: full training 100 epoch lalu evaluasi test untuk `yolov8s`, `yolo11s`, dan `rtdetr-l`. Jalankan satu model per sesi/perintah; simpan `runs/` dan `results/` ke Drive.
+- Rekan tim: clone repo, pasang `requirements.txt`, lalu jalankan `python src/train_and_eval.py --model yolov8s` (ganti nama model untuk model lain). Konfigurasi 100 epoch ada di `configs/experiment.yaml`.
 
 ```python
-%cd /content/rupiah-object-detection
-!pip install -r requirements.txt
-from getpass import getpass
-import os
-os.environ["ROBOFLOW_API_KEY"] = getpass("Roboflow API key: ")
-!python src/download_dataset.py --version 1
-!python src/eda.py
-!python src/train_and_eval.py
-!python src/benchmark_speed.py
-!python src/visualize_results.py
+!nvidia-smi
 ```
 
-Colab runtime bersifat sementara: salin `runs/` dan `results/` ke Google Drive sebelum runtime berakhir. GPU lokal otomatis dipilih; tanpa CUDA skrip melatih dan mengevaluasi pada CPU (lambat). Atur `train.device` atau `benchmark.device` ke indeks GPU, `cpu`, atau `auto`.
+Colab runtime bersifat sementara; backup Drive tersedia pada notebook. Gunakan versi dataset dan konfigurasi sama saat membandingkan model.
 
 ## Skrip
 

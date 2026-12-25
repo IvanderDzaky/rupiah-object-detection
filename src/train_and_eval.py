@@ -39,8 +39,12 @@ def main():
         p.error(f"No configured model named {a.model!r}")
     for item in models:
         name, weights = item["name"], item["weights"]
-        model = RTDETR(weights) if "rtdetr" in name.lower() else YOLO(weights)
         run = root / name
+        checkpoint = run / "weights" / "last.pt"
+        if a.resume and not checkpoint.is_file():
+            p.error(f"Resume checkpoint not found: {checkpoint}")
+        model_weights = str(checkpoint) if a.resume else weights
+        model = RTDETR(model_weights) if "rtdetr" in name.lower() else YOLO(model_weights)
         model.train(data=str(normalized_yaml), project=str(root), name=name, exist_ok=True,
                     device=device, resume=a.resume, **common)
         metrics = model.val(data=str(normalized_yaml), split=cfg["eval"]["split"], imgsz=train["imgsz"],
