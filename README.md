@@ -2,7 +2,7 @@
 
 Repositori: https://github.com/IvanderDzaky/rupiah-object-detection
 
-Pipeline komparatif `yolov8s.pt`, `yolo11s.pt`, dan `rtdetr-l.pt` untuk artikel ilmiah **“Analisis Komparatif Arsitektur YOLOv8, YOLOv11, dan RT-DETR untuk Deteksi Nominal Uang Kertas Rupiah Secara Real-Time”**. Dataset Roboflow: `rizkynindra-wsxpl/rupiah-detection`.
+Pipeline komparatif `yolov8s.pt`, `yolo11s.pt`, dan `rtdetr-l.pt` untuk artikel ilmiah **“Analisis Komparatif Arsitektur YOLOv8, YOLOv11, dan RT-DETR untuk Deteksi Nominal Uang Kertas Rupiah Secara Real-Time”**. Dataset Roboflow: `ivander-dzaky/rupiah-detection-dghwm`, versi 3.
 
 ## Reproduksibilitas
 
@@ -24,14 +24,24 @@ cp .env.example .env
 Pastikan versi Roboflow tersedia untuk API key. Kemudian:
 
 ```bash
-python src/download_dataset.py --version 1
+python src/download_dataset.py --version 3
 python src/eda.py
 python src/train_and_eval.py
 python src/benchmark_speed.py
 python src/visualize_results.py
 ```
 
-Ubah `--version 1` menjadi versi dataset yang dipakai. Evaluasi memakai `test`; jangan gunakan split test untuk tuning hyperparameter.
+Versi dataset harus sama dengan `dataset.version` di konfigurasi. Evaluasi memakai `test`; jangan gunakan split test untuk tuning hyperparameter.
+
+## Demo interaktif
+
+Setelah minimal satu checkpoint tersedia di `runs/<model>/weights/best.pt`, jalankan:
+
+```bash
+python app.py
+```
+
+Buka URL lokal yang ditampilkan Gradio. Demo menerima upload atau webcam, menyediakan pilihan model serta confidence/IoU threshold, lalu menampilkan bounding box, confidence, jumlah per nominal, dan total Rupiah. Jika bobot model belum dilatih, UI memberi tahu path checkpoint yang dibutuhkan.
 
 ## Google Colab
 
@@ -50,12 +60,23 @@ Gunakan notebook `notebooks/train_colab.ipynb`; aktifkan **Runtime → Change ru
 
 Colab runtime bersifat sementara; backup Drive tersedia pada notebook. Gunakan versi dataset dan konfigurasi sama saat membandingkan model.
 
+## Preprocessing dataset
+
+Ekspor Roboflow versi 3 berisi 972 gambar dalam anotasi YOLOv8. Roboflow menerapkan auto-orientasi gambar (menghapus orientasi EXIF) dan resize ke 640×640 dengan metode stretch; tidak ada augmentasi pada ekspor dataset. Augmentasi training dikonfigurasi terpisah di `configs/experiment.yaml`.
+
+## Atribusi & Lisensi
+
+- **Dataset:** Rupiah Detection, proyek Roboflow `ivander-dzaky/rupiah-detection-dghwm`, versi 3. Sumber/ketentuan dataset: [Roboflow Universe](https://universe.roboflow.com/ivander-dzaky/rupiah-detection-dghwm). Ikuti lisensi dan ketentuan pemilik dataset saat redistribusi atau publikasi; metadata ekspor tersedia di `data/README.roboflow.txt`.
+- **Model:** YOLOv8, YOLO11, dan RT-DETR dijalankan melalui [Ultralytics](https://github.com/ultralytics/ultralytics), berlisensi **AGPL-3.0**. Model/checkpoint pretrained tetap tunduk pada lisensi dan ketentuan Ultralytics yang berlaku; atribusikan Ultralytics dalam laporan dan aplikasi.
+- Kode proyek ini tidak menyatakan kepemilikan atas dataset, model, atau bobot pretrained pihak ketiga.
+
 ## Skrip
 
 - `download_dataset.py`: unduh format YOLOv8, validasi `data.yaml`, split, dan urutan 7 kelas.
 - `eda.py`: CSV distribusi kelas/statistik bbox dan grafik 300 DPI.
 - `train_and_eval.py`: latih model berurutan, uji pada test, simpan metrik CSV/Markdown.
 - `benchmark_speed.py`: latensi warmed-up batch 1, FPS, parameter, ukuran checkpoint. Pengukuran mencakup overhead `model.predict` Ultralytics; laporkan perangkat dan kondisi runtime.
+- `analyze_errors.py`: bandingkan prediksi dengan label test; simpan visual success/failure (false positive, false negative, salah kelas) ke `results/qualitative/<model>/` setelah model dilatih.
 - `visualize_results.py`: grafik mAP/FPS serta grid prediksi opsional.
 - `infer_custom.py`: prediksi foto smartphone di `data/custom_test/`.
 
@@ -63,6 +84,7 @@ Contoh foto mandiri dan visualisasi grid:
 
 ```bash
 python src/infer_custom.py --model all
+python src/analyze_errors.py --model yolov8s
 python src/visualize_results.py
 python src/visualize_results.py --images data/custom_test/uji1.jpg data/custom_test/uji2.jpg
 ```
