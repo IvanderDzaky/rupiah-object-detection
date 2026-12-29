@@ -2,7 +2,9 @@
 
 Repositori: https://github.com/IvanderDzaky/rupiah-object-detection
 
-Pipeline komparatif `yolov8s.pt`, `yolo11s.pt`, dan `rtdetr-l.pt` untuk artikel ilmiah **“Analisis Komparatif Arsitektur YOLOv8, YOLOv11, dan RT-DETR untuk Deteksi Nominal Uang Kertas Rupiah Secara Real-Time”**. Dataset Roboflow: `ivander-dzaky/rupiah-detection-dghwm`, versi 3.
+Proyek ini mendeteksi tujuh kelas uang kertas Rupiah (`1000`, `2000`, `5000`, `10000`, `20000`, `50000`, dan `100000`) serta membandingkan `yolov8s`, `yolo11s`, dan `rtdetr-l`. Demo Gradio menampilkan hasil deteksi, jumlah lembar per nominal, dan total nilai Rupiah.
+
+Pipeline ini mendukung artikel ilmiah **“Analisis Komparatif Arsitektur YOLOv8, YOLOv11, dan RT-DETR untuk Deteksi Nominal Uang Kertas Rupiah Secara Real-Time”**. Dataset berasal dari Roboflow workspace `ivander-dzaky`, project `rupiah-detection-dghwm`, versi 3 (sesuai `configs/experiment.yaml`).
 
 ## Clone & instalasi lokal
 
@@ -45,6 +47,8 @@ python src/download_dataset.py --version 3
 
 Ekspor dataset berisi 972 gambar dalam format anotasi YOLOv8. Roboflow menerapkan auto-orientasi (menghapus orientasi EXIF) dan resize ke 640×640 dengan metode stretch; tidak ada augmentasi pada ekspor. Augmentasi training dikonfigurasi terpisah di `configs/experiment.yaml`. Evaluasi memakai split `test`; jangan gunakan split test untuk tuning hyperparameter.
 
+Jika dataset tidak tersedia, unduh/validasi ulang dengan `python src/download_dataset.py --version 3` setelah mengisi `ROBOFLOW_API_KEY` pada `.env`. Dataset harus ditempatkan di `data/rupiah-detection-dghwm/` dengan `data.yaml` dan folder split `train/`, `valid/`, serta `test/` berisi `images/` dan `labels/`.
+
 ## Training 100 epoch (Google Colab T4 — direkomendasikan)
 
 1. Buka `notebooks/train_colab.ipynb` di Google Colab.
@@ -69,18 +73,27 @@ Ekspor dataset berisi 972 gambar dalam format anotasi YOLOv8. Roboflow menerapka
 
 Untuk training lokal, aktifkan venv, pastikan dataset tersedia, lalu jalankan tiga perintah training yang sama dari root repo. GPU lokal dipilih otomatis; training CPU sangat lambat.
 
-## Pasca-training: benchmark & analisis error
+Training setiap model di atas sekaligus menjalankan evaluasi pada split `test`; metrik evaluasi ditulis ke `results/tables/evaluation_summary.csv` dan `.md`. Opsi `--dry-run` membatasi training menjadi satu epoch, sedangkan `--resume` melanjutkan dari `runs/<model>/weights/last.pt`.
 
-Setelah ketiga model selesai dilatih dan setiap `best.pt` tersedia, jalankan dari root repo:
+## Analisis dataset, benchmark & error
+
+Jalankan analisis distribusi kelas/geometri sebelum atau sesudah training:
+
+```bash
+python src/eda.py
+```
+
+Setelah bobot model tersedia, jalankan benchmark dan analisis kualitatif dari root repo:
 
 ```bash
 python src/benchmark_speed.py
 python src/analyze_errors.py --model yolov8s
 python src/analyze_errors.py --model yolo11s
 python src/analyze_errors.py --model rtdetr-l
+python src/visualize_results.py
 ```
 
-Benchmark mengukur latensi/FPS batch 1 dan menulis tabel ke `results/tables/`. Analisis kualitatif menyimpan contoh success/failure (false positive, false negative, salah kelas) ke `results/qualitative/<model>/`.
+Benchmark mengukur latensi/FPS batch 1 dan menulis tabel ke `results/tables/`. `src/analyze_errors.py` menyimpan gambar contoh success/failure (false positive, false negative, salah kelas) ke `results/qualitative/<model>/`; folder `results/qualitative/` di-ignore oleh Git karena isinya hasil generasi.
 
 ## Menjalankan demo interaktif
 
@@ -100,14 +113,13 @@ python app.py
 
 Buka URL lokal yang ditampilkan Gradio. Demo menerima upload gambar atau webcam, menyediakan pilihan model serta confidence/IoU threshold, lalu menampilkan bounding box, label, confidence, jumlah per nominal, dan total Rupiah. Jika bobot belum tersedia, UI menampilkan pesan dan path checkpoint yang dibutuhkan.
 
-## Progress & reproduksibilitas
+## Status hasil & reproduksibilitas
 
-- Hasil lokal yang tersimpan saat ini adalah **dry-run 1 epoch di CPU**, bukan baseline training penuh. Ringkasan ada di `results/tables/evaluation_summary.md`.
-- Tahap eksperimen berikutnya adalah full training 100 epoch dan evaluasi test untuk ketiga model dengan split, anotasi, dan konfigurasi sama.
+- Konfigurasi menetapkan training 100 epoch untuk setiap model. `results/tables/evaluation_summary.csv` saat ini memiliki hasil evaluasi untuk `yolov8s` saja; hasil `yolo11s` dan `rtdetr-l` belum tercatat di tabel tersebut. Metrik `rtdetr-l` berstatus **pending** dan tidak diasumsikan.
 - Konfigurasi membekukan seed, resolusi 640, augmentasi, epoch, batch, optimizer, dan evaluasi test. Ultralytics mengelola detail arsitektur bawaan. Catat GPU, driver/CUDA, Python/OS, versi dataset, dan kondisi runtime untuk laporan.
 
 ## Atribusi & Lisensi
 
-- **Dataset:** Rupiah Detection, Roboflow `ivander-dzaky/rupiah-detection-dghwm`, versi 3. Sumber/ketentuan: [Roboflow Universe](https://universe.roboflow.com/ivander-dzaky/rupiah-detection-dghwm). Ikuti lisensi dan ketentuan pemilik dataset saat redistribusi/publikasi; metadata ekspor ada di `data/README.roboflow.txt`.
+- **Dataset:** Rupiah Detection, Roboflow workspace `ivander-dzaky`, project `rupiah-detection-dghwm`, versi 3 (tercantum di `configs/experiment.yaml`). Sumber/ketentuan: [Roboflow Universe](https://universe.roboflow.com/ivander-dzaky/rupiah-detection-dghwm). Ikuti lisensi dan ketentuan pemilik dataset saat redistribusi/publikasi; metadata ekspor ada di `data/README.roboflow.txt`.
 - **Model:** YOLOv8, YOLO11, dan RT-DETR dijalankan melalui [Ultralytics](https://github.com/ultralytics/ultralytics), berlisensi **AGPL-3.0**. Model/checkpoint pretrained tunduk pada lisensi dan ketentuan Ultralytics yang berlaku; atribusikan Ultralytics di laporan dan aplikasi.
 - Kode proyek ini tidak menyatakan kepemilikan atas dataset, model, atau bobot pretrained pihak ketiga.

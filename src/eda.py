@@ -38,10 +38,21 @@ def main():
         for file in label_dir.rglob("*.txt"):
             for line in file.read_text(encoding="utf-8").splitlines():
                 vals = line.split()
-                if len(vals) < 5:
+                if len(vals) != 5 and not (len(vals) > 5 and (len(vals) - 1) % 2 == 0):
                     continue
-                cid = int(float(vals[0]))
-                _, _, w, h = map(float, vals[1:5])
+                try:
+                    cid = int(float(vals[0]))
+                    if len(vals) == 5:
+                        cx, cy, w, h = map(float, vals[1:])
+                    else:
+                        coordinates = list(map(float, vals[1:]))
+                        xs, ys = coordinates[::2], coordinates[1::2]
+                        min_x, max_x = min(xs), max(xs)
+                        min_y, max_y = min(ys), max(ys)
+                        cx, cy = (min_x + max_x) / 2, (min_y + max_y) / 2
+                        w, h = max_x - min_x, max_y - min_y
+                except (ValueError, OverflowError):
+                    continue
                 if cid < 0 or cid >= len(names) or w <= 0 or h <= 0:
                     continue
                 counts[(split, names[cid])] += 1
