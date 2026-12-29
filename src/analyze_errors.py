@@ -55,10 +55,18 @@ def main():
         if label_path.is_file():
             for line in label_path.read_text(encoding="utf-8").splitlines():
                 values = line.split()
-                if len(values) >= 5:
-                    cid, x, y, w, h = map(float, values[:5])
-                    truth.append((int(cid), [(x - w / 2) * width, (y - h / 2) * height,
-                                             (x + w / 2) * width, (y + h / 2) * height]))
+                if len(values) == 5:
+                    cid, x, y, w, h = map(float, values)
+                    box = [(x - w / 2) * width, (y - h / 2) * height,
+                           (x + w / 2) * width, (y + h / 2) * height]
+                elif len(values) > 5 and (len(values) - 1) % 2 == 0:
+                    cid, *coordinates = map(float, values)
+                    xs, ys = coordinates[::2], coordinates[1::2]
+                    box = [min(xs) * width, min(ys) * height,
+                           max(xs) * width, max(ys) * height]
+                else:
+                    continue
+                truth.append((int(cid), box))
         result = model.predict(image, conf=0.25, iou=0.7, verbose=False)[0]
         predicted = []
         if result.boxes is not None:

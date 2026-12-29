@@ -48,25 +48,36 @@ def detect(image, model_name, confidence, iou):
                  for nominal, scores in sorted(counts.items(), key=lambda x: int(x[0]))]
         message = (f"Terdeteksi {detection_count} lembar. Total nominal: Rp {total:,}".replace(",", ".")
                    if detection_count else "Tidak ada uang terdeteksi. Coba turunkan confidence threshold atau gunakan gambar lebih jelas.")
-        details = [["Nominal (Rp)", "Jumlah lembar", "Confidence"]] + table
-        return annotated, details, message
+        return annotated, table, message
     except Exception as exc:
         return rgb, [], f"Deteksi gagal: {exc}"
 
 
-with gr.Blocks(title="Deteksi Nominal Rupiah") as demo:
+with gr.Blocks(
+    title="Deteksi Nominal Rupiah",
+    theme=gr.themes.Base(primary_hue="emerald", secondary_hue="slate", neutral_hue="slate"),
+    css="""
+    .gradio-container {width: 100% !important; max-width: 1200px !important; margin: 0 auto !important;}
+    .total-card input {font-size: 1.5rem !important; font-weight: 700 !important; color: #047857 !important;}
+    #detect-button {min-height: 48px; font-weight: 700;}
+    #details-table, #details-table .table-wrap {width: 100% !important; max-width: 100% !important; overflow-x: hidden !important;}
+    """,
+) as demo:
     gr.Markdown("# Deteksi Nominal Uang Rupiah\nUnggah gambar atau ambil foto untuk melihat deteksi, confidence, dan total nominal.")
-    with gr.Row():
-        with gr.Column():
-            image = gr.Image(label="Gambar uang", sources=["upload", "webcam"], type="pil")
+    with gr.Row(equal_height=True):
+        with gr.Column(scale=1, min_width=320):
+            image = gr.Image(label="Gambar uang", sources=["upload", "webcam"], type="pil", height=340)
             model = gr.Dropdown(MODELS, value=MODELS[0], label="Model")
             confidence = gr.Slider(0.05, 0.95, value=0.25, step=0.05, label="Confidence threshold")
             iou = gr.Slider(0.1, 0.9, value=0.7, step=0.05, label="IoU threshold")
-            run = gr.Button("Deteksi", variant="primary")
-        with gr.Column():
-            output = gr.Image(label="Hasil deteksi")
-            table = gr.Dataframe(headers=["Nominal (Rp)", "Jumlah lembar", "Confidence"], label="Rincian")
-            total = gr.Textbox(label="Total Nominal (Rp)", interactive=False)
+            run = gr.Button("Deteksi", variant="primary", elem_id="detect-button")
+        with gr.Column(scale=1, min_width=320):
+            output = gr.Image(label="Hasil deteksi", height=340)
+            total = gr.Textbox(label="Total Nominal (Rp)", interactive=False, lines=1, max_lines=1,
+                               elem_classes=["total-card"])
+            table = gr.Dataframe(headers=["Nominal (Rp)", "Jumlah lembar", "Confidence"], label="Rincian",
+                                 interactive=False, wrap=True, column_widths=["25%", "25%", "50%"],
+                                 show_search="none", elem_id="details-table")
     run.click(detect, [image, model, confidence, iou], [output, table, total])
 
 
