@@ -30,7 +30,7 @@ def main():
         if not path.exists():
             p.error(f"Trained weights missing: {path}")
         model = RTDETR(str(path)) if "rtdetr" in item["name"].lower() else YOLO(str(path))
-        predict = lambda: model.predict(source=torch.zeros((3, bench["imgsz"], bench["imgsz"]), dtype=torch.uint8),
+        predict = lambda: model.predict(source=torch.zeros((1, 3, bench["imgsz"], bench["imgsz"]), dtype=torch.float32),
                                         imgsz=bench["imgsz"], device=device, verbose=False)
         for _ in range(a.warmup or bench["warmup"]):
             predict()

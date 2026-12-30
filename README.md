@@ -115,7 +115,22 @@ Buka URL lokal yang ditampilkan Gradio. Demo menerima upload gambar atau webcam,
 
 ## Status hasil & reproduksibilitas
 
-- Konfigurasi menetapkan training 100 epoch untuk setiap model. `results/tables/evaluation_summary.csv` saat ini memiliki hasil evaluasi untuk `yolov8s` saja; hasil `yolo11s` dan `rtdetr-l` belum tercatat di tabel tersebut. Metrik `rtdetr-l` berstatus **pending** dan tidak diasumsikan.
+- Evaluasi test terbaru memakai checkpoint `best.pt`, split `test`, `conf=0.001`, `iou=0.7`, dan `imgsz=640` (97 gambar). Hasil tersimpan di `results/tables/evaluation_summary.csv` dan `.md`.
+
+| Model | Precision | Recall | mAP50 | mAP50-95 |
+| --- | ---: | ---: | ---: | ---: |
+| `yolov8s` | 0.956275 | 0.882168 | 0.964129 | 0.932898 |
+| `yolo11s` | 0.930544 | 0.907297 | 0.949846 | 0.926598 |
+| `rtdetr-l` | 0.960424 | 0.857141 | 0.921260 | 0.882641 |
+
+Benchmark CPU batch 1, input 640×640 (hasil lengkap ada di `results/tables/speed_benchmark.csv`):
+
+| Model | Latensi (ms/gambar) | FPS | Parameter (juta) | Bobot (MiB) |
+| --- | ---: | ---: | ---: | ---: |
+| `yolov8s` | 148.792 | 6.721 | 11.128 | 21.485 |
+| `yolo11s` | 146.255 | 6.837 | 9.416 | 18.299 |
+| `rtdetr-l` | 571.467 | 1.750 | 31.998 | 63.102 |
+
 - Konfigurasi membekukan seed, resolusi 640, augmentasi, epoch, batch, optimizer, dan evaluasi test. Ultralytics mengelola detail arsitektur bawaan. Catat GPU, driver/CUDA, Python/OS, versi dataset, dan kondisi runtime untuk laporan.
 
 ## Atribusi & Lisensi
