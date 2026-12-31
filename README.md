@@ -6,6 +6,12 @@ Proyek ini mendeteksi tujuh kelas uang kertas Rupiah (`1000`, `2000`, `5000`, `1
 
 Pipeline ini mendukung artikel ilmiah **“Analisis Komparatif Arsitektur YOLOv8, YOLOv11, dan RT-DETR untuk Deteksi Nominal Uang Kertas Rupiah Secara Real-Time”**. Dataset berasal dari Roboflow workspace `ivander-dzaky`, project `rupiah-detection-dghwm`, versi 3 (sesuai `configs/experiment.yaml`).
 
+## Pengguna, masalah & pembeda
+
+Aplikasi ini ditujukan untuk pengguna yang perlu mengenali beberapa lembar uang dalam satu foto—misalnya kasir/UMKM yang ingin mempercepat hitung manual, pengguna yang membutuhkan bantuan identifikasi nominal, atau pengembang prototipe self-checkout. Situasi nyata dapat melibatkan uang dengan posisi miring, saling menutupi sebagian, atau desain emisi berbeda; detektor membantu melokalisasi tiap lembar dan mengenali nominalnya dalam satu frame.
+
+Berbeda dari skrip deteksi dasar yang hanya mengembalikan kotak objek, demo Gradio menghitung jumlah lembar per nominal dan total Rupiah, menangani input gambar tidak valid, serta menyediakan perbandingan model `yolov8s`, `yolo11s`, dan `rtdetr-l` (YOLO berbasis CNN dan RT-DETR berbasis Transformer).
+
 ## Clone & instalasi lokal
 
 Python 3.10/3.11 direkomendasikan. Clone repo dan masuk ke folder proyek:
@@ -114,6 +120,12 @@ python app.py
 Buka URL lokal yang ditampilkan Gradio. Demo menerima upload gambar atau webcam, menyediakan pilihan model serta confidence/IoU threshold, lalu menampilkan bounding box, label, confidence, jumlah per nominal, dan total Rupiah. Jika bobot belum tersedia, UI menampilkan pesan dan path checkpoint yang dibutuhkan.
 
 ## Status hasil & reproduksibilitas
+
+### Lingkungan eksperimen
+
+- **Training:** Google Colab dengan Tesla T4 GPU; konfigurasi menetapkan Ultralytics `8.3.40`, PyTorch CUDA, 100 epoch, batch 16, `imgsz=640`, dan seed 42. `rtdetr-l` berhenti lebih awal pada epoch 80; checkpoint terbaiknya berasal dari epoch 50.
+- **Benchmark CPU lokal dan demo Gradio:** dijalankan di Windows dalam Python virtual environment, pada input 640×640. Angka benchmark CPU batch 1 tercantum di bawah.
+- Folder `runs/` dan checkpoint `best.pt` diabaikan Git karena ukuran berkas. Demo mencari bobot tepat di `runs/yolov8s/weights/best.pt`, `runs/yolo11s/weights/best.pt`, dan `runs/rtdetr-l/weights/best.pt`. Bobot terlatih didistribusikan terpisah (misalnya melalui Google Drive saat pengumpulan); training dapat direproduksi dengan `src/train_and_eval.py` dan perintah di atas.
 
 - Evaluasi test terbaru memakai checkpoint `best.pt`, split `test`, `conf=0.001`, `iou=0.7`, dan `imgsz=640` (97 gambar). Hasil tersimpan di `results/tables/evaluation_summary.csv` dan `.md`.
 
