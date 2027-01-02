@@ -11,6 +11,7 @@ __pycache__/
 # Hasil Training & Bobot Model (berat)
 runs/
 results/qualitative/
+logs/
 *.pt
 *.onnx
 *.cache

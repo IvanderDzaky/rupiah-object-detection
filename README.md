@@ -1,20 +1,20 @@
-# Analisis Deteksi Nominal Uang Kertas Rupiah
+# Prototipe Deteksi & Pencatatan Uang Rupiah
 
 Repositori: https://github.com/IvanderDzaky/rupiah-object-detection
 
-Proyek ini mendeteksi tujuh kelas uang kertas Rupiah (`1000`, `2000`, `5000`, `10000`, `20000`, `50000`, dan `100000`) serta membandingkan `yolov8s`, `yolo11s`, dan `rtdetr-l`. Demo Gradio menampilkan hasil deteksi, jumlah lembar per nominal, dan total nilai Rupiah.
+Proyek ini merupakan prototipe alat bantu rekap dan dokumentasi uang tunai: deteksi tujuh kelas uang kertas Rupiah (`1000`, `2000`, `5000`, `10000`, `20000`, `50000`, dan `100000`), koreksi jumlah manual, rekap kumulatif, dan pencatatan lokal. Demo mensimulasikan vision engine lokal di CPU untuk audit kas, kotak amal, atau setoran; bukan klaim lebih cepat dari hitung manual untuk beberapa lembar dan bukan validasi keaslian uang.
 
 Pipeline ini mendukung artikel ilmiah **“Analisis Komparatif Arsitektur YOLOv8, YOLOv11, dan RT-DETR untuk Deteksi Nominal Uang Kertas Rupiah Secara Real-Time”**. Dataset berasal dari Roboflow workspace `ivander-dzaky`, project `rupiah-detection-dghwm`, versi 3 (sesuai `configs/experiment.yaml`).
 
 ## Pengguna, masalah & pembeda
 
-Aplikasi ini ditujukan untuk pengguna yang perlu mengenali beberapa lembar uang dalam satu foto—misalnya kasir/UMKM yang ingin mempercepat hitung manual, pengguna yang membutuhkan bantuan identifikasi nominal, atau pengembang prototipe self-checkout. Situasi nyata dapat melibatkan uang dengan posisi miring, saling menutupi sebagian, atau desain emisi berbeda; detektor membantu melokalisasi tiap lembar dan mengenali nominalnya dalam satu frame.
+Prototipe ini mengeksplorasi pencatatan uang tunai untuk audit/rekap kas organisasi, kotak amal, atau setoran, sekaligus mengevaluasi efisiensi model di CPU sebagai fondasi sistem otomatis. Situasi nyata dapat melibatkan uang dengan posisi miring, saling menutupi sebagian, atau desain emisi berbeda; detektor membantu melokalisasi tiap lembar dan mengenali nominalnya dalam satu frame.
 
 Berbeda dari skrip deteksi dasar yang hanya mengembalikan kotak objek, demo Gradio menghitung jumlah lembar per nominal dan total Rupiah, menangani input gambar tidak valid, serta menyediakan perbandingan model `yolov8s`, `yolo11s`, dan `rtdetr-l` (YOLO berbasis CNN dan RT-DETR berbasis Transformer).
 
 ## Clone & instalasi lokal
 
-Python 3.10/3.11 direkomendasikan. Clone repo dan masuk ke folder proyek:
+Python 3.10/3.11 direkomendasikan untuk instalasi umum. Training dijalankan di Google Colab dengan Tesla T4; benchmark dan demo lokal dijalankan di Python 3.13.17 dengan `gradio==5.49.1`. Clone repo dan masuk ke folder proyek:
 
 ```bash
 git clone https://github.com/IvanderDzaky/rupiah-object-detection.git
@@ -117,7 +117,14 @@ Jalankan dari root repo setelah dependency terpasang:
 python app.py
 ```
 
-Buka URL lokal yang ditampilkan Gradio. Demo menerima upload gambar atau webcam, menyediakan pilihan model serta confidence/IoU threshold, lalu menampilkan bounding box, label, confidence, jumlah per nominal, dan total Rupiah. Jika bobot belum tersedia, UI menampilkan pesan dan path checkpoint yang dibutuhkan.
+Buka URL lokal yang ditampilkan Gradio. Demo menerima upload gambar atau webcam, menyediakan pilihan model serta confidence/IoU threshold, lalu menampilkan bounding box, label, confidence, jumlah per nominal, dan total Rupiah. Jumlah dapat dikoreksi manual, ditambahkan ke rekap kumulatif, lalu disimpan eksplisit sebagai satu catatan bertimestamp lokal di `logs/rekap_history.csv`; folder dibuat otomatis. Tombol ekspor menghasilkan snapshot CSV bertimestamp untuk rekap saat ini. Riwayat lokal bertahan setelah halaman di-refresh, tetapi tidak disinkronkan ke perangkat lain. Jika bobot belum tersedia, UI menampilkan pesan dan path checkpoint yang dibutuhkan. Hasil deteksi hanya alat bantu hitung nominal, bukan validasi keaslian uang.
+
+## Future Work
+
+- Integrasi perangkat IoT fisik seperti ESP32-CAM dan sensor trigger.
+- Penerimaan otomatis gambar melalui folder watcher atau HTTP receiver lokal.
+- Notifikasi ringkasan rekap melalui Telegram bot atau webhook.
+- Persistensi/ekspor multi-perangkat dan evaluasi alur end-to-end pada sistem smart cash box.
 
 ## Status hasil & reproduksibilitas
 
